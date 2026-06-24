@@ -11,6 +11,16 @@
 - **Spec 合规率 SCR（命中商品均値）**: **64.1%**
 - **平均总耗时**: 351.0s
 
+## 指标计算说明
+
+| 指标 | 计算方式 |
+|------|---------|
+| 成功率 (R) | `success_count / total`，即命中商品数 ÷ 总样本数 |
+| 平均命中轮次 (M) | `sum(hit_round) / success_count`，仅对命中商品求均值 |
+| 加权效率分 WARR（主指标） | `sum((6 - hit_round) / 5) / total`；第1轮命中得1分，第5轮得0.2分，未命中得0分，最终除以总样本数 |
+| Spec 合规率 SCR（全商品均値） | `sum(avg_spec_compliance) / total`，所有商品的 SCR 均值 |
+| Spec 合规率 SCR（命中商品均値） | `sum(avg_spec_compliance of hit) / success_count`，仅命中商品的 SCR 均值 |
+
 ## 轮次分布
 
 - 第 1 轮命中: 6
