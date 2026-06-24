@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 日志
+*.log
+logs/
+
+# 浏览器登录态（含 cookies，不应公开）
+state/
+
+# 评估结果（可选，按需提交）
+# eval_results/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 调试截图
+eval_results/debug/

@@ -1,0 +1,6 @@
+playwright>=1.40
+anthropic>=0.40
+Pillow>=10.0
+pydantic>=2.0
+click>=8.0
+rich>=13.0

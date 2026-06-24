@@ -1,0 +1,26 @@
+{
+  "id": "sample_task",
+  "description": "示例任务 - Python 基础知识问答",
+  "questions": [
+    {
+      "text": "什么是 Python？它有什么特点？",
+      "follow_up": "auto"
+    },
+    {
+      "text": "Python 的列表和元组有什么区别？",
+      "follow_up": "auto"
+    },
+    {
+      "text": "请写一个 Python 装饰器的示例代码",
+      "follow_up": "none"
+    }
+  ],
+  "settings": {
+    "max_follow_ups": 2,
+    "quality_threshold": 7,
+    "pause_between_questions": [
+      5,
+      10
+    ]
+  }
+}

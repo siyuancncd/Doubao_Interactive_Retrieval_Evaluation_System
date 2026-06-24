@@ -1,0 +1,40 @@
+{
+  "id": "sample_task",
+  "status": "completed",
+  "started_at": "2026-06-09T15:21:34.119670",
+  "completed_at": "2026-06-09T15:29:19.494836",
+  "error": "",
+  "summary": {
+    "total_turns": 3,
+    "avg_quality": 5.0,
+    "total_questions": 3,
+    "total_followups": 0,
+    "started_at": "2026-06-09T15:21:34.120635"
+  },
+  "turns": [
+    {
+      "question": "什么是 Python？它有什么特点？",
+      "response": "",
+      "quality": 5,
+      "followups": [],
+      "action_taken": "accept",
+      "duration_seconds": 127.892786
+    },
+    {
+      "question": "Python 的列表和元组有什么区别？",
+      "response": "",
+      "quality": 5,
+      "followups": [],
+      "action_taken": "accept",
+      "duration_seconds": 160.599368
+    },
+    {
+      "question": "请写一个 Python 装饰器的示例代码",
+      "response": "",
+      "quality": 5,
+      "followups": [],
+      "action_taken": "accept",
+      "duration_seconds": 161.541609
+    }
+  ]
+}

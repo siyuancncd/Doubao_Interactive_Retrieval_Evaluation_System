@@ -1,0 +1,1131 @@
+{
+  "total": 100,
+  "success_count": 24,
+  "success_rate": 0.24,
+  "avg_hit_round": 3.17,
+  "warr": 0.136,
+  "round_distribution": [
+    6,
+    3,
+    5,
+    1,
+    9,
+    76
+  ],
+  "avg_spec_compliance": 0.484,
+  "hit_spec_compliance": 0.641,
+  "category_hit_rate": {
+    "笔记本电脑": {
+      "total": 10,
+      "hit": 5,
+      "rate": 0.5
+    },
+    "手机": {
+      "total": 12,
+      "hit": 6,
+      "rate": 0.5
+    },
+    "耳机": {
+      "total": 8,
+      "hit": 2,
+      "rate": 0.25
+    },
+    "显示器": {
+      "total": 8,
+      "hit": 0,
+      "rate": 0.0
+    },
+    "鼠标": {
+      "total": 8,
+      "hit": 0,
+      "rate": 0.0
+    },
+    "相机": {
+      "total": 6,
+      "hit": 2,
+      "rate": 0.333
+    },
+    "平板电脑": {
+      "total": 8,
+      "hit": 2,
+      "rate": 0.25
+    },
+    "台式电脑": {
+      "total": 8,
+      "hit": 1,
+      "rate": 0.125
+    },
+    "显卡": {
+      "total": 8,
+      "hit": 2,
+      "rate": 0.25
+    },
+    "电子手表": {
+      "total": 8,
+      "hit": 3,
+      "rate": 0.375
+    },
+    "音响设备": {
+      "total": 8,
+      "hit": 0,
+      "rate": 0.0
+    },
+    "充电宝": {
+      "total": 8,
+      "hit": 1,
+      "rate": 0.125
+    }
+  },
+  "brand_hit_rate": {
+    "Apple": 0.538,
+    "Lenovo": 0.0,
+    "华为": 0.5,
+    "华硕 ROG": 0.333,
+    "Dell": 0.0,
+    "HP": 0.5,
+    "小米": 0.286,
+    "华硕": 0.0,
+    "vivo": 0.0,
+    "OPPO": 0.333,
+    "荣耀": 0.0,
+    "一加": 1.0,
+    "realme": 0.0,
+    "iQOO": 1.0,
+    "Redmi": 0.0,
+    "三星": 0.0,
+    "Sony": 0.25,
+    "Bose": 0.0,
+    "漫步者": 0.0,
+    "JBL": 0.0,
+    "LG": 0.0,
+    "明基": 0.0,
+    "AOC": 0.0,
+    "罗技": 0.0,
+    "雷蛇": 0.0,
+    "雷柏": 0.0,
+    "赛睿": 0.0,
+    "双飞燕": 0.0,
+    "Canon": 1.0,
+    "富士": 0.0,
+    "大疆": 0.0,
+    "Alienware": 0.0,
+    "宁美国度": 0.0,
+    "NVIDIA": 0.2,
+    "AMD": 0.5,
+    "Intel": 0.0,
+    "Garmin": 0.0,
+    "Amazfit": 0.0,
+    "哈曼卡顿": 0.0,
+    "Marshall": 0.0,
+    "Sonos": 0.0,
+    "安克": 0.0,
+    "罗马仕": 0.0,
+    "倍思": 0.0,
+    "紫米": 0.0,
+    "品胜": 0.0,
+    "绿联": 1.0
+  },
+  "avg_total_seconds": 350.96,
+  "per_record_summary": [
+    {
+      "idx": 1,
+      "name": "MacBook Pro 14 英寸 M4 Pro",
+      "category": "笔记本电脑",
+      "hit_round": 1,
+      "match_level": "strict",
+      "scr": 1.0,
+      "seconds": 80.93,
+      "error": ""
+    },
+    {
+      "idx": 2,
+      "name": "MacBook Air 13 英寸 M4",
+      "category": "笔记本电脑",
+      "hit_round": 1,
+      "match_level": "token",
+      "scr": 0.667,
+      "seconds": 79.94,
+      "error": ""
+    },
+    {
+      "idx": 3,
+      "name": "ThinkPad X1 Carbon Gen 12",
+      "category": "笔记本电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.547,
+      "seconds": 386.63,
+      "error": ""
+    },
+    {
+      "idx": 4,
+      "name": "华为 MateBook X Pro 2024",
+      "category": "笔记本电脑",
+      "hit_round": 3,
+      "match_level": "token",
+      "scr": 0.806,
+      "seconds": 329.37,
+      "error": ""
+    },
+    {
+      "idx": 5,
+      "name": "ROG 幻 14 Air 2024",
+      "category": "笔记本电脑",
+      "hit_round": 2,
+      "match_level": "token",
+      "scr": 0.667,
+      "seconds": 167.26,
+      "error": ""
+    },
+    {
+      "idx": 6,
+      "name": "联想小新 Pro 16 2024",
+      "category": "笔记本电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.26,
+      "seconds": 388.99,
+      "error": ""
+    },
+    {
+      "idx": 7,
+      "name": "戴尔 XPS 13 Plus",
+      "category": "笔记本电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.22,
+      "seconds": 378.38,
+      "error": ""
+    },
+    {
+      "idx": 8,
+      "name": "惠普战 66 Pro 14",
+      "category": "笔记本电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.42,
+      "seconds": 397.72,
+      "error": ""
+    },
+    {
+      "idx": 9,
+      "name": "小米 Book Pro 16",
+      "category": "笔记本电脑",
+      "hit_round": 5,
+      "match_level": "token",
+      "scr": 0.547,
+      "seconds": 381.3,
+      "error": ""
+    },
+    {
+      "idx": 10,
+      "name": "华硕灵耀 14 2024",
+      "category": "笔记本电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.393,
+      "seconds": 391.29,
+      "error": ""
+    },
+    {
+      "idx": 11,
+      "name": "iPhone 16 Pro Max",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.363,
+      "seconds": 384.94,
+      "error": ""
+    },
+    {
+      "idx": 12,
+      "name": "iPhone 16",
+      "category": "手机",
+      "hit_round": 5,
+      "match_level": "strict",
+      "scr": 0.75,
+      "seconds": 379.79,
+      "error": ""
+    },
+    {
+      "idx": 13,
+      "name": "华为 Mate 70 Pro",
+      "category": "手机",
+      "hit_round": 3,
+      "match_level": "token",
+      "scr": 1.0,
+      "seconds": 230.49,
+      "error": ""
+    },
+    {
+      "idx": 14,
+      "name": "小米 15 Pro",
+      "category": "手机",
+      "hit_round": 3,
+      "match_level": "loose",
+      "scr": 0.889,
+      "seconds": 225.44,
+      "error": ""
+    },
+    {
+      "idx": 15,
+      "name": "vivo X200 Pro",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.75,
+      "seconds": 381.52,
+      "error": ""
+    },
+    {
+      "idx": 16,
+      "name": "OPPO Find X8 Pro",
+      "category": "手机",
+      "hit_round": 3,
+      "match_level": "loose",
+      "scr": 0.667,
+      "seconds": 229.13,
+      "error": ""
+    },
+    {
+      "idx": 17,
+      "name": "荣耀 Magic 7 Pro",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 370.17,
+      "error": ""
+    },
+    {
+      "idx": 18,
+      "name": "一加 13",
+      "category": "手机",
+      "hit_round": 2,
+      "match_level": "loose",
+      "scr": 0.75,
+      "seconds": 160.65,
+      "error": ""
+    },
+    {
+      "idx": 19,
+      "name": "realme 真我 GT7 Pro",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.55,
+      "seconds": 381.99,
+      "error": ""
+    },
+    {
+      "idx": 20,
+      "name": "iQOO 13",
+      "category": "手机",
+      "hit_round": 3,
+      "match_level": "loose",
+      "scr": 0.833,
+      "seconds": 229.11,
+      "error": ""
+    },
+    {
+      "idx": 21,
+      "name": "Redmi K80 Pro",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.7,
+      "seconds": 382.4,
+      "error": ""
+    },
+    {
+      "idx": 22,
+      "name": "三星 Galaxy S25 Ultra",
+      "category": "手机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.817,
+      "seconds": 383.47,
+      "error": ""
+    },
+    {
+      "idx": 23,
+      "name": "AirPods Pro 3",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.133,
+      "seconds": 383.52,
+      "error": ""
+    },
+    {
+      "idx": 24,
+      "name": "Sony WH-1000XM6",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 386.66,
+      "error": ""
+    },
+    {
+      "idx": 25,
+      "name": "Bose QuietComfort Ultra",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 388.56,
+      "error": ""
+    },
+    {
+      "idx": 26,
+      "name": "华为 FreeBuds Pro 3",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 385.41,
+      "error": ""
+    },
+    {
+      "idx": 27,
+      "name": "索尼 WF-1000XM5",
+      "category": "耳机",
+      "hit_round": 5,
+      "match_level": "token",
+      "scr": 0.8,
+      "seconds": 382.77,
+      "error": ""
+    },
+    {
+      "idx": 28,
+      "name": "AirPods 4 降噪版",
+      "category": "耳机",
+      "hit_round": 1,
+      "match_level": "strict",
+      "scr": 1.0,
+      "seconds": 78.97,
+      "error": ""
+    },
+    {
+      "idx": 29,
+      "name": "漫步者 Lolli Pro 3",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 394.05,
+      "error": ""
+    },
+    {
+      "idx": 30,
+      "name": "JBL Tour Pro 2",
+      "category": "耳机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 390.28,
+      "error": ""
+    },
+    {
+      "idx": 31,
+      "name": "戴尔 U2723QE",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.183,
+      "seconds": 380.06,
+      "error": ""
+    },
+    {
+      "idx": 32,
+      "name": "LG 27GP950",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.15,
+      "seconds": 381.37,
+      "error": ""
+    },
+    {
+      "idx": 33,
+      "name": "明基 PD2705U",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.767,
+      "seconds": 376.61,
+      "error": ""
+    },
+    {
+      "idx": 34,
+      "name": "AOC U2790PQU",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.833,
+      "seconds": 385.92,
+      "error": ""
+    },
+    {
+      "idx": 35,
+      "name": "华硕 PG27AQN",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.567,
+      "seconds": 382.05,
+      "error": ""
+    },
+    {
+      "idx": 36,
+      "name": "三星 Odyssey G7",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 376.07,
+      "error": ""
+    },
+    {
+      "idx": 37,
+      "name": "华为 MateView GT 34 英寸",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.317,
+      "seconds": 399.97,
+      "error": ""
+    },
+    {
+      "idx": 38,
+      "name": "小米显示器 27 英寸 4K 版",
+      "category": "显示器",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.433,
+      "seconds": 383.37,
+      "error": ""
+    },
+    {
+      "idx": 39,
+      "name": "罗技 MX Master 3S",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 392.07,
+      "error": ""
+    },
+    {
+      "idx": 40,
+      "name": "罗技 G Pro X Superlight 2",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.2,
+      "seconds": 375.57,
+      "error": ""
+    },
+    {
+      "idx": 41,
+      "name": "雷蛇毒蝰 V3 Pro",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.8,
+      "seconds": 384.33,
+      "error": ""
+    },
+    {
+      "idx": 42,
+      "name": "雷柏 VT9 Pro",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 373.72,
+      "error": ""
+    },
+    {
+      "idx": 43,
+      "name": "赛睿 Aerox 5 Wireless",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 378.57,
+      "error": ""
+    },
+    {
+      "idx": 44,
+      "name": "罗技 MX Anywhere 3S",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.833,
+      "seconds": 373.12,
+      "error": ""
+    },
+    {
+      "idx": 45,
+      "name": "双飞燕血手幽灵 J95",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 378.26,
+      "error": ""
+    },
+    {
+      "idx": 46,
+      "name": "雷蛇炼狱蝰蛇 V3",
+      "category": "鼠标",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.8,
+      "seconds": 382.53,
+      "error": ""
+    },
+    {
+      "idx": 47,
+      "name": "索尼 A7 IV",
+      "category": "相机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.333,
+      "seconds": 383.79,
+      "error": ""
+    },
+    {
+      "idx": 48,
+      "name": "索尼 A7C II",
+      "category": "相机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.333,
+      "seconds": 371.97,
+      "error": ""
+    },
+    {
+      "idx": 49,
+      "name": "佳能 EOS R6 Mark II",
+      "category": "相机",
+      "hit_round": 1,
+      "match_level": "loose",
+      "scr": 0.0,
+      "seconds": 74.96,
+      "error": ""
+    },
+    {
+      "idx": 50,
+      "name": "佳能 EOS R8",
+      "category": "相机",
+      "hit_round": 1,
+      "match_level": "loose",
+      "scr": 0.0,
+      "seconds": 78.02,
+      "error": ""
+    },
+    {
+      "idx": 51,
+      "name": "富士 X-T5",
+      "category": "相机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 384.74,
+      "error": ""
+    },
+    {
+      "idx": 52,
+      "name": "大疆 Osmo Pocket 3",
+      "category": "相机",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.383,
+      "seconds": 387.39,
+      "error": ""
+    },
+    {
+      "idx": 53,
+      "name": "iPad Pro 13 英寸 M4",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.133,
+      "seconds": 394.34,
+      "error": ""
+    },
+    {
+      "idx": 54,
+      "name": "iPad Air 13 英寸 M2",
+      "category": "平板电脑",
+      "hit_round": 5,
+      "match_level": "token",
+      "scr": 0.187,
+      "seconds": 378.91,
+      "error": ""
+    },
+    {
+      "idx": 55,
+      "name": "iPad 10 代",
+      "category": "平板电脑",
+      "hit_round": 4,
+      "match_level": "loose",
+      "scr": 0.479,
+      "seconds": 302.62,
+      "error": ""
+    },
+    {
+      "idx": 56,
+      "name": "华为 MatePad Pro 13.2 英寸",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.633,
+      "seconds": 375.44,
+      "error": ""
+    },
+    {
+      "idx": 57,
+      "name": "小米平板 6 Pro",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.317,
+      "seconds": 378.79,
+      "error": ""
+    },
+    {
+      "idx": 58,
+      "name": "OPPO Pad 2",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.633,
+      "seconds": 389.97,
+      "error": ""
+    },
+    {
+      "idx": 59,
+      "name": "三星 Galaxy Tab S9 Ultra",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.817,
+      "seconds": 375.03,
+      "error": ""
+    },
+    {
+      "idx": 60,
+      "name": "荣耀平板 MagicPad 13",
+      "category": "平板电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.483,
+      "seconds": 379.95,
+      "error": ""
+    },
+    {
+      "idx": 61,
+      "name": "联想拯救者刃 9000K",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 392.52,
+      "error": ""
+    },
+    {
+      "idx": 62,
+      "name": "戴尔 XPS 8960",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.05,
+      "seconds": 385.09,
+      "error": ""
+    },
+    {
+      "idx": 63,
+      "name": "外星人 Aurora R16",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.65,
+      "seconds": 377.95,
+      "error": ""
+    },
+    {
+      "idx": 64,
+      "name": "惠普暗影精灵 9",
+      "category": "台式电脑",
+      "hit_round": 1,
+      "match_level": "token",
+      "scr": 0.5,
+      "seconds": 78.61,
+      "error": ""
+    },
+    {
+      "idx": 65,
+      "name": "华硕 ROG 光魔 G35",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.3,
+      "seconds": 399.97,
+      "error": ""
+    },
+    {
+      "idx": 66,
+      "name": "组装机 i7-14700K + RTX 4070 Ti Super",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.167,
+      "seconds": 380.52,
+      "error": ""
+    },
+    {
+      "idx": 67,
+      "name": "Mac mini M4 Pro",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 384.22,
+      "error": ""
+    },
+    {
+      "idx": 68,
+      "name": "Mac Studio M2 Ultra",
+      "category": "台式电脑",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.15,
+      "seconds": 386.12,
+      "error": ""
+    },
+    {
+      "idx": 69,
+      "name": "NVIDIA RTX 5090",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 385.3,
+      "error": ""
+    },
+    {
+      "idx": 70,
+      "name": "NVIDIA RTX 5080",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.133,
+      "seconds": 384.01,
+      "error": ""
+    },
+    {
+      "idx": 71,
+      "name": "NVIDIA RTX 5070 Ti",
+      "category": "显卡",
+      "hit_round": 5,
+      "match_level": "loose",
+      "scr": 1.0,
+      "seconds": 379.78,
+      "error": ""
+    },
+    {
+      "idx": 72,
+      "name": "NVIDIA RTX 4060 Ti 16GB",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.933,
+      "seconds": 391.79,
+      "error": ""
+    },
+    {
+      "idx": 73,
+      "name": "AMD RX 9070 XT",
+      "category": "显卡",
+      "hit_round": 5,
+      "match_level": "loose",
+      "scr": 0.933,
+      "seconds": 392.37,
+      "error": ""
+    },
+    {
+      "idx": 74,
+      "name": "AMD RX 9070",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 390.69,
+      "error": ""
+    },
+    {
+      "idx": 75,
+      "name": "Intel Arc B580",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.567,
+      "seconds": 385.27,
+      "error": ""
+    },
+    {
+      "idx": 76,
+      "name": "NVIDIA RTX 4090 D",
+      "category": "显卡",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.367,
+      "seconds": 383.1,
+      "error": ""
+    },
+    {
+      "idx": 77,
+      "name": "Apple Watch Ultra 2",
+      "category": "电子手表",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 381.71,
+      "error": ""
+    },
+    {
+      "idx": 78,
+      "name": "Apple Watch Series 10",
+      "category": "电子手表",
+      "hit_round": 5,
+      "match_level": "token",
+      "scr": 0.133,
+      "seconds": 389.69,
+      "error": ""
+    },
+    {
+      "idx": 79,
+      "name": "华为 Watch GT 5 Pro",
+      "category": "电子手表",
+      "hit_round": 5,
+      "match_level": "loose",
+      "scr": 0.433,
+      "seconds": 380.05,
+      "error": ""
+    },
+    {
+      "idx": 80,
+      "name": "华为 Watch 4 Pro",
+      "category": "电子手表",
+      "hit_round": 5,
+      "match_level": "loose",
+      "scr": 0.333,
+      "seconds": 385.81,
+      "error": ""
+    },
+    {
+      "idx": 81,
+      "name": "小米 Watch S3",
+      "category": "电子手表",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.267,
+      "seconds": 393.53,
+      "error": ""
+    },
+    {
+      "idx": 82,
+      "name": "OPPO Watch 4 Pro",
+      "category": "电子手表",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.067,
+      "seconds": 379.68,
+      "error": ""
+    },
+    {
+      "idx": 83,
+      "name": "佳明 Fenix 7X",
+      "category": "电子手表",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.267,
+      "seconds": 390.24,
+      "error": ""
+    },
+    {
+      "idx": 84,
+      "name": "Amazfit 华米 GTR 4",
+      "category": "电子手表",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.367,
+      "seconds": 379.85,
+      "error": ""
+    },
+    {
+      "idx": 85,
+      "name": "哈曼卡顿 SoundSticks 4",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 381.06,
+      "error": ""
+    },
+    {
+      "idx": 86,
+      "name": "JBL FLIP 6",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.067,
+      "seconds": 378.82,
+      "error": ""
+    },
+    {
+      "idx": 87,
+      "name": "Marshall Stanmore III",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 1.0,
+      "seconds": 391.99,
+      "error": ""
+    },
+    {
+      "idx": 88,
+      "name": "Bose SoundLink Flex",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 376.98,
+      "error": ""
+    },
+    {
+      "idx": 89,
+      "name": "小爱音箱 Pro",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.367,
+      "seconds": 381.0,
+      "error": ""
+    },
+    {
+      "idx": 90,
+      "name": "Sonos Era 300",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.267,
+      "seconds": 390.36,
+      "error": ""
+    },
+    {
+      "idx": 91,
+      "name": "漫步者 R1700BTs",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.267,
+      "seconds": 376.57,
+      "error": ""
+    },
+    {
+      "idx": 92,
+      "name": "哈曼卡顿 Aura Studio 4",
+      "category": "音响设备",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.4,
+      "seconds": 377.0,
+      "error": ""
+    },
+    {
+      "idx": 93,
+      "name": "安克 Nano 10000mAh 22.5W",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.0,
+      "seconds": 371.4,
+      "error": ""
+    },
+    {
+      "idx": 94,
+      "name": "小米移动电源 3 20000mAh",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.133,
+      "seconds": 389.21,
+      "error": ""
+    },
+    {
+      "idx": 95,
+      "name": "罗马仕 sense 8+ 30000mAh",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 376.12,
+      "error": ""
+    },
+    {
+      "idx": 96,
+      "name": "倍思 65W 氮化镓移动电源 20000mAh",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 392.8,
+      "error": ""
+    },
+    {
+      "idx": 97,
+      "name": "华为 SuperCharge 充电宝 12000mAh",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.733,
+      "seconds": 379.07,
+      "error": ""
+    },
+    {
+      "idx": 98,
+      "name": "紫米 20 号移动电源 200W",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 377.63,
+      "error": ""
+    },
+    {
+      "idx": 99,
+      "name": "品胜 LCD 电霸 20000mAh",
+      "category": "充电宝",
+      "hit_round": null,
+      "match_level": "miss",
+      "scr": 0.667,
+      "seconds": 376.52,
+      "error": ""
+    },
+    {
+      "idx": 100,
+      "name": "绿联 100W 智充魔盒 Pro",
+      "category": "充电宝",
+      "hit_round": 2,
+      "match_level": "token",
+      "scr": 1.0,
+      "seconds": 151.09,
+      "error": ""
+    }
+  ]
+}
