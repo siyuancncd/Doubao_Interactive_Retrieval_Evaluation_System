@@ -126,7 +126,7 @@ RCR_MODE=llm RCR_LLM_MODEL=claude-sonnet-4-6 ANTHROPIC_API_KEY=sk-xxx python3 ru
 
 ### 使用 idealab 平台
 
-若使用公司 idealab 平台（OpenAI 兼容接口）：
+若使用 idealab 平台（OpenAI 兼容接口）：
 
 ```bash
 RCR_MODE=llm \
