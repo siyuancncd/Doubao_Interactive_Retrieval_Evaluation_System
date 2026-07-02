@@ -123,20 +123,44 @@ def _fuzzy_size(raw: str) -> str | None:
 def _fuzzy_chip(raw: str) -> str | None:
     """"Intel Core Ultra 7 155H" -> "酷睿 Ultra 7"；
     "M4 Pro 芯片" -> "M4 Pro"；
+    "骁龙 8 至尊版" -> "骁龙8 至尊版"；
+    "麒麟 9020" -> "麒麟9000系列"；
+    "天玑 9300" -> "天玑9000系列"；
     太具体的规格返回 None（丢弃）"""
     s = raw.strip()
     # Apple M 系列
     m = re.search(r"(M\d(?:\s*(?:Pro|Max|Ultra))?)\s*(?:芯片)?", s)
     if m:
         return m.group(1)
-    # Apple A 系列
-    m = re.search(r"(A\d{1,2})\b", s)
+    # Apple A 系列（保留完整如 A18 Pro）
+    m = re.search(r"(A\d{1,2}(?:\s*Pro)?)", s)
     if m:
         return m.group(1)
     # Apple H 系列（AirPods 芯片）
     m = re.search(r"(H\d)\s*(?:芯片)?", s)
     if m:
         return m.group(1)
+    # 高通骁龙（Snapdragon）
+    m = re.search(r"(骁龙|Snapdragon)\s*(\d)\s*(Gen\s*\d|至尊版|Elite)?", s, re.IGNORECASE)
+    if m:
+        suffix = m.group(3) or ""
+        return f"骁龙{m.group(2)} {suffix}".strip()
+    # 华为麒麟
+    m = re.search(r"(麒麟|Kirin)\s*(\d{3,4})", s, re.IGNORECASE)
+    if m:
+        num = int(m.group(2))
+        series = (num // 1000) * 1000  # 9020 -> 9000
+        return f"麒麟{series}系列"
+    # 联发科天玑
+    m = re.search(r"(天玑|Dimensity)\s*(\d{3,4})", s, re.IGNORECASE)
+    if m:
+        num = int(m.group(2))
+        series = (num // 1000) * 1000  # 9300 -> 9000
+        return f"天玑{series}系列"
+    # 三星 Exynos
+    m = re.search(r"(Exynos)\s*(\d{3,4})", s, re.IGNORECASE)
+    if m:
+        return f"Exynos {m.group(2)}"
     # Intel Core 系列
     m = re.search(r"(Core|酷睿)\s*((?:Ultra\s*)?[iI]?\d(?:\s*(?:Pro|Max))?)", s, re.IGNORECASE)
     if m:
@@ -198,20 +222,70 @@ def _pick_two_features(params: list[str]) -> list[str]:
     return picked[:2]
 
 
+def _infer_vague_need(p: TargetProduct) -> str:
+    """根据商品特征推断一个模糊、口语化的需求描述词"""
+    cat = p.category
+    params = p.core_params.lower()
+    detail = (p.detail or "").lower()
+    price = p.price
+
+    if "笔记本" in cat:
+        if any(k in detail for k in ["轻", "薄", "便携", "超轻"]):
+            return "轻薄便携"
+        if any(k in params for k in ["pro", "rtx", "i9", "i7"]):
+            return "高性能"
+        if price and price >= 15000:
+            return "高端"
+        return "性能不错"
+    if "手机" in cat:
+        if any(k in detail for k in ["影像", "相机", "拍照", "摄影"]):
+            return "拍照好"
+        if price and price >= 8000:
+            return "旗舰"
+        if any(k in detail for k in ["续航", "大电池"]):
+            return "续航强"
+        return "好用"
+    if "耳机" in cat:
+        if "降噪" in p.core_params:
+            return "降噪好"
+        return "音质好"
+    if "显示器" in cat:
+        if any(k in params for k in ["144", "165", "240", "电竞"]):
+            return "高刷"
+        return "好用"
+    if "鼠标" in cat:
+        if any(k in params for k in ["游戏", "电竞", "dpi"]):
+            return "打游戏用"
+        return "好用"
+    if "相机" in cat:
+        return "入门级"
+    if "平板" in cat:
+        if price and price >= 7000:
+            return "性能强"
+        return "好用"
+    if "台式" in cat or "电脑" in cat:
+        if any(k in params for k in ["rtx", "i9", "r9"]):
+            return "高性能"
+        return "好用"
+    if "显卡" in cat:
+        return "高性能"
+    if "手表" in cat:
+        return "好用"
+    if "音响" in cat:
+        return "音质好"
+    if "充电宝" in cat:
+        return "大容量"
+    return "好用"
+
+
 def _build_initial_query(p: TargetProduct) -> str:
-    """首轮：类目 + 1~2 个**模糊化**特征，口语化；
-    同时明确要求豆包用“品牌+型号”的格式列出推荐，方便后续精确匹配"""
+    """首轮：仅用类目 + 模糊需求描述词，不涉及具体参数或型号
+
+    例：'想买一个高性能笔记本，有什么推荐吗'
+    """
     cat_word = _CATEGORY_KEYWORD.get(p.category, (p.category, ""))[0]
-    params = [s.strip() for s in p.core_params.split("/") if s.strip()]
-    feats = _pick_two_features(params)
-
-    if feats:
-        core = f"想买一个{'、'.join(feats)}的{cat_word}"
-    else:
-        core = f"想买一个{cat_word}"
-
-    # 明确要求：列出 3~5 款，必须带品牌+具体型号
-    return f"{core}，请推荐 3~5 款，每款告诉我品牌和具体型号"
+    adj = _infer_vague_need(p)
+    return f"想买一个{adj}的{cat_word}，有什么推荐吗"
 
 
 def _build_follow_up_hints(p: TargetProduct) -> list[str]:
@@ -356,21 +430,8 @@ def get_checkable_requirements(p: TargetProduct, up_to_round: int) -> list[tuple
     if cat_word:
         reqs.append(("类目", cat_word))
 
-    # 轮 1 起：尺寸（只取整数部分，如 "14 寸" -> "14"）
-    for param in params:
-        fz = _fuzzy_size(param)
-        if fz:
-            m = re.match(r"(\d+)", fz)
-            if m:
-                reqs.append(("尺寸", m.group(1)))
-            break
-
-    # 轮 1 起：芯片/处理器
-    for param in params:
-        fc = _fuzzy_chip(param)
-        if fc and not _is_chip_like(param):  # 过滤生傻GPU代号
-            reqs.append(("芯片", fc))
-            break
+    # 注意：首轮 query 已改为模糊需求（不含具体尺寸/芯片），
+    # 所以尺寸和芯片不再作为 R1 即可检验的特征。
 
     # 轮 3 起：品牌
     if up_to_round >= 3 and p.brand:

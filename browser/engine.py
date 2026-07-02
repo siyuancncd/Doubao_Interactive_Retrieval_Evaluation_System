@@ -106,6 +106,31 @@ class BrowserEngine:
                             let text = '';
                             const lines = raw.split('\\n');
                             
+                            // 安全提取字符串值的工具函数
+                            function safeStr(v) {
+                                if (typeof v === 'string') return v;
+                                if (v && typeof v === 'object') {
+                                    // 豆包格式: content_block[].content.text_block.text
+                                    if (Array.isArray(v)) {
+                                        return v.map(item => {
+                                            if (typeof item === 'string') return item;
+                                            const c = item && item.content;
+                                            const tb = c && c.text_block;
+                                            if (tb && typeof tb.text === 'string') return tb.text;
+                                            if (typeof c === 'string') return c;
+                                            return '';
+                                        }).filter(Boolean).join('\\n');
+                                    }
+                                    if (v.text && typeof v.text === 'string') return v.text;
+                                    if (v.content && typeof v.content === 'string') return v.content;
+                                    // text_block 结构
+                                    if (v.text_block && typeof v.text_block.text === 'string') return v.text_block.text;
+                                    // content_block 数组
+                                    if (v.content_block && Array.isArray(v.content_block)) return safeStr(v.content_block);
+                                }
+                                return '';
+                            }
+                            
                             // 检查是否是 SSE 格式
                             const isSSE = lines.some(l => l.trim().startsWith('data:'));
                             
@@ -120,40 +145,34 @@ class BrowserEngine:
                                         // OpenAI 兼容格式
                                         for (const c of (obj.choices || [])) {
                                             const delta = c.delta || c.message || {};
-                                            if (delta.content)           text += delta.content;
-                                            if (delta.reasoning_content) text += delta.reasoning_content;
+                                            text += safeStr(delta.content);
+                                            text += safeStr(delta.reasoning_content);
                                         }
                                         // 直接字段
-                                        if (!text && obj.text)    text += obj.text;
-                                        if (!text && obj.content) text += obj.content;
+                                        if (!text) text += safeStr(obj.text);
+                                        if (!text) text += safeStr(obj.content);
                                         // 嵌套结构
                                         if (!text && obj.data) {
-                                            if (typeof obj.data === 'string') text += obj.data;
-                                            else if (obj.data.content) text += obj.data.content;
-                                            else if (obj.data.text) text += obj.data.text;
+                                            text += safeStr(obj.data);
+                                        }
+                                        // 豆包特有: event_data.content_block
+                                        if (!text && obj.event_data) {
+                                            text += safeStr(obj.event_data);
                                         }
                                     } catch(e) {
-                                        if (d.length > 5) text += d + ' ';
+                                        // 非 JSON，跳过
                                     }
                                 }
                             } else {
                                 // 尝试解析为普通 JSON
                                 try {
                                     const obj = JSON.parse(raw);
-                                    if (obj.content) text += obj.content;
-                                    else if (obj.text) text += obj.text;
-                                    else if (obj.message) {
-                                        if (typeof obj.message === 'string') text += obj.message;
-                                        else if (obj.message.content) text += obj.message.content;
-                                    }
-                                    else if (obj.data) {
-                                        if (typeof obj.data === 'string') text += obj.data;
-                                        else if (obj.data.content) text += obj.data.content;
-                                        else if (obj.data.text) text += obj.data.text;
-                                    }
+                                    text = safeStr(obj.content) || safeStr(obj.text) 
+                                        || safeStr(obj.message) || safeStr(obj.data)
+                                        || safeStr(obj.event_data) || '';
                                 } catch(e) {
                                     // 不是 JSON，直接使用原始文本
-                                    if (raw.length > 20) text = raw;
+                                    if (raw.length > 20 && !raw.includes('[object Object]')) text = raw;
                                 }
                             }
 

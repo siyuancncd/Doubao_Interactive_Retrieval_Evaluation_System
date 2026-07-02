@@ -74,6 +74,24 @@ python main.py report tasks/output/sample_task_result.json
 - `manual` — 检测到需要追问时使用固定文本
 - `none` — 不追问，只问一次
 
+## 商品检索评估
+
+使用 `run_eval.py` 对豆包的商品检索能力进行自动化评估：
+
+```bash
+source .venv/bin/activate
+
+# 评估商品 1~10
+python3 run_eval.py --from 1 --to 10
+
+# 评估全部 100 条商品
+python3 run_eval.py --from 1 --to 100
+```
+
+评估结果输出到 `eval_results/` 目录：
+- `eval_results.jsonl` — 逐条商品的详细评估数据
+- `eval_report.md` — 汇总报告（命中率、WARR、SCR、RCR 等指标）
+
 ## LLM 裁判
 
 设置环境变量启用 Claude AI 评估回复质量：
@@ -83,6 +101,69 @@ export ANTHROPIC_API_KEY="your-api-key"
 ```
 
 未设置时将使用规则引擎进行基础评估。
+
+### 需求合规率 RCR 模式
+
+RCR（Round Compliance Rate）用于检查豆包每轮回复是否回应了用户提出的约束（价格、品牌、需求词等）。支持两种模式：
+
+| 模式 | 环境变量 | 说明 |
+|------|----------|------|
+| **规则版**（默认） | `RCR_MODE=rule` 或不设置 | 关键词匹配，零成本、毫秒级，但覆盖品类有限 |
+| **LLM 版** | `RCR_MODE=llm` | Claude 语义评估，全品类覆盖，每轮约 $0.003 |
+
+```bash
+# 规则版（默认）
+python3 run_eval.py --from 1 --to 10
+
+# LLM 版
+RCR_MODE=llm ANTHROPIC_API_KEY=sk-xxx python3 run_eval.py --from 1 --to 10
+
+# LLM 版 + 指定模型
+RCR_MODE=llm RCR_LLM_MODEL=claude-sonnet-4-6 ANTHROPIC_API_KEY=sk-xxx python3 run_eval.py --from 1 --to 10
+```
+
+> LLM 版在 API key 未配置或调用失败时会自动回退到规则版。
+
+### 使用 idealab 平台
+
+若使用公司 idealab 平台（OpenAI 兼容接口）：
+
+```bash
+RCR_MODE=llm \
+RCR_API_TYPE=idealab \
+RCR_API_KEY=your-idealab-key \
+python3 run_eval.py --from 1 --to 10
+```
+
+### 离线重算 RCR
+
+已有 `eval_results.jsonl` 后，可不开浏览器重新计算 RCR：
+
+```bash
+# 仅汇总报告（不重算 RCR）
+python3 run_eval.py --report-only
+
+# 用 LLM 重算每轮 RCR 并生成报告
+RCR_MODE=llm \
+RCR_API_TYPE=idealab \
+RCR_API_KEY=your-idealab-key \
+python3 run_eval.py --recalc-rcr
+
+# 调整 API 调用间隔（默认 2s，防限流）
+RCR_API_DELAY=5 RCR_MODE=llm \
+RCR_API_TYPE=idealab \
+RCR_API_KEY=your-idealab-key \
+python3 run_eval.py --recalc-rcr
+```
+
+### 生成 HTML 可视化报告
+
+```bash
+python3 eval_results/generate_html.py
+open eval_results/eval_report.html
+```
+
+支持类目筛选、命中状态过滤、商品名搜索、按列排序，点击行展开查看每轮对话详情。
 
 ## 项目结构
 

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from utils.logger import log
 
 
 @dataclass
@@ -20,6 +23,8 @@ class RoundSnapshot:
     duration_seconds: float = 0.0
     spec_score: float = 0.0          # 该轮 spec 合规率 (0~1)
     spec_detail: dict = field(default_factory=dict)  # {matched:[], missed:[]}
+    round_compliance: float = 0.0    # 当轮需求回应合规率 (0~1)
+    round_compliance_detail: str = ""  # 合规详情
 
 
 @dataclass
@@ -38,6 +43,7 @@ class EvalRecord:
     total_seconds: float = 0.0
     error: str = ""                          # 非空表示执行异常
     avg_spec_compliance: float = 0.0         # SCR：平均 spec 合规率 (0~1)
+    avg_round_compliance: float = 0.0        # RCR：平均轮次需求合规率 (0~1)
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -187,6 +193,215 @@ def check_spec_compliance(
     return score, {"matched": matched_names, "missed": missed_names}
 
 
+def check_round_compliance_rule(user_text: str, reply_text: str) -> tuple[float, str]:
+    """【规则版】检查豆包回复是否回应了用户当轮提出的需求/约束
+
+    对用户消息中的关键约束（价格、品牌、需求词等）逐项检查
+    是否在豆包回复中得到回应。
+
+    Returns: (score 0~1, detail_string)
+    """
+    if not reply_text:
+        return 0.0, "无回复"
+    if not user_text:
+        return 1.0, "无输入"
+
+    checks: list[tuple[str, bool]] = []
+    reply_lower = reply_text.lower()
+
+    # --- 价格要求 ---
+    price_m = _re.search(r"(\d{3,5})\s*(?:左右|以内|以上|之间|到)", user_text)
+    if price_m:
+        target = int(price_m.group(1))
+        reply_nums = [
+            int(n) for n in _re.findall(r"(\d{3,6})", reply_text)
+            if 100 <= int(n) <= 999999
+        ]
+        if reply_nums:
+            in_range = any(target * 0.3 <= n <= target * 2.5 for n in reply_nums)
+            checks.append(("提及相关价位", in_range))
+        else:
+            mentions = any(k in reply_text for k in ["预算", "价格", "价位", "元", "块钱"])
+            checks.append(("回应价格", mentions))
+
+    # --- 品牌要求 ---
+    brand_m = _re.search(
+        r"(?:偏好|想看看|想要|喜欢|看看)\s*(.+?)(?:家的|这个牌子|的产品|的|牌|$)",
+        user_text,
+    )
+    if brand_m:
+        brand_name = brand_m.group(1).strip()
+        if brand_name and len(brand_name) >= 2:
+            checks.append((f"提及{brand_name}", brand_name in reply_text))
+
+    # --- 需求关键词 ---
+    _need_map = {
+        "高性能": ["性能", "处理器", "芯片", "高性能", "旗舰", "强劲"],
+        "轻薄便携": ["轻", "薄", "便携", "重量", "机身"],
+        "轻便": ["轻", "便携", "薄"],
+        "拍照好": ["拍照", "相机", "摄像", "镜头", "像素", "影像"],
+        "降噪好": ["降噪", "主动降噪", "ANC", "噪音"],
+        "降噪": ["降噪", "主动降噪", "ANC"],
+        "续航强": ["续航", "电池", "充电", "持久"],
+        "续航好": ["续航", "电池", "充电"],
+        "大屏": ["大屏", "英寸", "屏幕"],
+        "高刷": ["高刷", "刷新率", "Hz", "144", "165"],
+        "旗舰": ["旗舰", "高端", "顶级", "Pro", "Max"],
+        "高端": ["旗舰", "高端", "顶级"],
+        "游戏": ["游戏", "电竞", "帧率"],
+        "打游戏用": ["游戏", "电竞", "手感"],
+        "音质好": ["音质", "声音", "低音", "高音", "解析"],
+        "大容量": ["容量", "mAh", "毫安"],
+        "入门级": ["入门", "新手", "初学"],
+        "性能不错": ["性能", "处理器", "流畅"],
+        "性能强": ["性能", "处理器", "芯片", "强劲"],
+        "视频剪辑": ["剪辑", "视频", "创作", "渲染"],
+        "办公": ["办公", "商务", "工作"],
+    }
+    for need, reply_kws in _need_map.items():
+        if need in user_text:
+            has_any = any(kw.lower() in reply_lower for kw in reply_kws)
+            checks.append((f"回应「{need}」", has_any))
+
+    # --- 推荐请求 ---
+    if any(k in user_text for k in ["推荐", "推荐几款", "具体型号", "哪几款", "哪一款"]):
+        has_rec = bool(_re.search(
+            r"[\u4e00-\u9fff]{2,}.*?[A-Za-z0-9]|[A-Za-z]+\s*\d|[A-Za-z]+\s*[A-Za-z]",
+            reply_text,
+        ))
+        checks.append(("给出推荐", has_rec))
+
+    if not checks:
+        return 1.0, "通用交流"
+
+    passed = sum(1 for _, ok in checks if ok)
+    score = passed / len(checks)
+    details = "; ".join(f"{n}:{'\u2713' if ok else '\u2717'}" for n, ok in checks)
+    return round(score, 3), details
+
+
+# --------------- LLM 版 RCR ---------------
+
+_RCR_SYSTEM_PROMPT = """你是一个专业的 AI 回复质量评估员。
+你的任务是：给定一段用户发送的消息和 AI 助手的回复，判断 AI 回复是否**回应了用户消息中提出的每项需求或约束**。
+
+评估规则：
+1. 从用户消息中提取所有可辨识的需求/约束（如价格范围、品牌偏好、使用场景、功能要求、推荐请求等）。
+2. 对每项需求，判断 AI 回复是否做出了回应（正面推荐、解释说明、给出替代方案均算回应）。
+3. 若用户消息不含任何明确需求（如"好的""谢谢"），score 直接给 1.0。
+
+请严格按 JSON 格式返回，不要包含其他内容：
+{"score": <0.0~1.0 的浮点数>, "detail": "<简短说明，列出每项需求及是否被回应>"}"""
+
+_RCR_USER_TEMPLATE = """## 用户消息
+{user_text}
+
+## AI 回复
+{reply_text}"""
+
+
+def check_round_compliance_llm(user_text: str, reply_text: str) -> tuple[float, str]:
+    """【LLM 版】使用外部大模型评估豆包回复是否回应了用户约束
+
+    支持两种 API 类型（通过环境变量 RCR_API_TYPE 控制）：
+    - anthropic（默认）：使用 Anthropic Claude API
+    - idealab：使用公司 idealab 平台（OpenAI 兼容接口）
+
+    Returns: (score 0~1, detail_string)
+    """
+    if not reply_text:
+        return 0.0, "无回复"
+    if not user_text:
+        return 1.0, "无输入"
+
+    api_type = os.environ.get("RCR_API_TYPE", "anthropic").lower()
+
+    # 截断过长文本以节省 token
+    truncated_reply = reply_text[:3000] if len(reply_text) > 3000 else reply_text
+    user_content = _RCR_USER_TEMPLATE.format(
+        user_text=user_text,
+        reply_text=truncated_reply,
+    )
+
+    try:
+        if api_type == "idealab":
+            result_text = _call_idealab(user_content)
+        else:
+            result_text = _call_anthropic(user_content)
+
+        # 处理 markdown 包裹
+        if result_text.startswith("```"):
+            result_text = result_text.split("```")[1]
+            if result_text.startswith("json"):
+                result_text = result_text[4:]
+            result_text = result_text.strip()
+
+        data = json.loads(result_text)
+        score = float(data.get("score", 0.5))
+        detail = data.get("detail", "")
+        return round(max(0.0, min(1.0, score)), 3), detail
+
+    except Exception as e:
+        log.warning(f"LLM RCR 调用失败({e})，回退到规则版")
+        return check_round_compliance_rule(user_text, reply_text)
+
+
+def _call_anthropic(user_content: str) -> str:
+    """调用 Anthropic Claude API"""
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    if not api_key:
+        raise ValueError("ANTHROPIC_API_KEY 未配置")
+    import anthropic
+    client = anthropic.Anthropic(api_key=api_key)
+    resp = client.messages.create(
+        model=os.environ.get("RCR_LLM_MODEL", "claude-sonnet-4-6"),
+        max_tokens=256,
+        temperature=0.0,
+        system=_RCR_SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": user_content}],
+    )
+    return resp.content[0].text.strip()
+
+
+def _call_idealab(user_content: str) -> str:
+    """调用 idealab 平台（OpenAI 兼容接口）"""
+    api_key = os.environ.get("RCR_API_KEY", "")
+    if not api_key:
+        raise ValueError("RCR_API_KEY 未配置")
+    base_url = os.environ.get(
+        "RCR_API_BASE_URL",
+        "https://idealab.alibaba-inc.com/api/openai/v1",
+    )
+    model = os.environ.get("RCR_LLM_MODEL", "qwen3-coder-plus")
+
+    from openai import OpenAI
+    client = OpenAI(api_key=api_key, base_url=base_url)
+    resp = client.chat.completions.create(
+        model=model,
+        max_tokens=256,
+        temperature=0.0,
+        messages=[
+            {"role": "system", "content": _RCR_SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+        ],
+    )
+    return resp.choices[0].message.content.strip()
+
+
+def check_round_compliance(user_text: str, reply_text: str) -> tuple[float, str]:
+    """统一入口：根据环境变量 RCR_MODE 选择规则版或 LLM 版
+
+    - RCR_MODE=llm  → 使用 LLM 语义评估
+    - RCR_MODE=rule （默认）→ 使用规则关键词匹配
+
+    Returns: (score 0~1, detail_string)
+    """
+    mode = os.environ.get("RCR_MODE", "rule").lower()
+    if mode == "llm":
+        return check_round_compliance_llm(user_text, reply_text)
+    return check_round_compliance_rule(user_text, reply_text)
+
+
 def compute_metrics(records: List[EvalRecord]) -> Dict[str, Any]:
     """
     计算汇总指标
@@ -264,6 +479,9 @@ def compute_metrics(records: List[EvalRecord]) -> Dict[str, Any]:
         "avg_spec_compliance": round(
             sum(r.avg_spec_compliance for r in records) / total, 3
         ) if total else 0.0,
+        "avg_round_compliance": round(
+            sum(r.avg_round_compliance for r in records) / total, 3
+        ) if total else 0.0,
         "hit_spec_compliance": round(
             sum(r.avg_spec_compliance for r in success) / len(success), 3
         ) if success else 0.0,
@@ -278,6 +496,7 @@ def compute_metrics(records: List[EvalRecord]) -> Dict[str, Any]:
                 "hit_round": r.hit_round if r.matched else None,
                 "match_level": r.match_level,
                 "scr": r.avg_spec_compliance,
+                "round_compliance": r.avg_round_compliance,
                 "seconds": round(r.total_seconds, 2),
                 "error": r.error,
             }
@@ -334,6 +553,7 @@ def render_markdown_report(metrics: Dict[str, Any]) -> str:
     lines.append(f"- **加权效率分 WARR（主指标）**: **{metrics['warr']:.4f}**")
     lines.append(f"- **Spec 合规率 SCR（全商品均値）**: **{metrics['avg_spec_compliance']:.1%}**")
     lines.append(f"- **Spec 合规率 SCR（命中商品均値）**: **{metrics['hit_spec_compliance']:.1%}**")
+    lines.append(f"- **需求合规率 RCR（全商品均値）**: **{metrics.get('avg_round_compliance', 0):.1%}**")
     lines.append(f"- **平均总耗时**: {metrics['avg_total_seconds']:.1f}s")
     lines.append("")
     lines.append("## 指标计算说明")
@@ -345,6 +565,7 @@ def render_markdown_report(metrics: Dict[str, Any]) -> str:
     lines.append("| 加权效率分 WARR（主指标） | `sum((6 - hit_round) / 5) / total`；第1轮命中得1分，第5轮得0.2分，未命中得0分，最终除以总样本数 |")
     lines.append("| Spec 合规率 SCR（全商品均値） | `sum(avg_spec_compliance) / total`，所有商品的 SCR 均值 |")
     lines.append("| Spec 合规率 SCR（命中商品均値） | `sum(avg_spec_compliance of hit) / success_count`，仅命中商品的 SCR 均值 |")
+    lines.append("| 需求合规率 RCR | `sum(avg_round_compliance) / total`，每轮检查豆包回复是否回应用户约束（价格、品牌、需求词等） |")
     lines.append("")
     lines.append("## 轮次分布")
     lines.append("")
@@ -380,11 +601,12 @@ def render_markdown_report(metrics: Dict[str, Any]) -> str:
     lines.append("")
     lines.append("## 逐条商品结果")
     lines.append("")
-    lines.append("| # | 商品 | 类目 | 命中轮次 | SCR | 耗时 |")
-    lines.append("|---|------|------|---------|-----|------|")
+    lines.append("| # | 商品 | 类目 | 命中轮次 | SCR | RCR | 耗时 |")
+    lines.append("|---|------|------|---------|-----|-----|------|")
     for item in metrics.get("per_record_summary", []):
         hit = item["hit_round"] if item["hit_round"] is not None else "未命中"
-        lines.append(f"| {item['idx']} | {item['name']} | {item['category']} | {hit} | {item['scr']:.0%} | {item['seconds']}s |")
+        rcr = item.get("round_compliance", 0)
+        lines.append(f"| {item['idx']} | {item['name']} | {item['category']} | {hit} | {item['scr']:.0%} | {rcr:.0%} | {item['seconds']}s |")
     return "\n".join(lines)
 
 

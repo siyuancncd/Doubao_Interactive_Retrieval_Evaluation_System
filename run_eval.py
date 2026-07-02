@@ -6,6 +6,7 @@
     python run_eval.py --resume                     # 断点续跑
     python run_eval.py --no-typist                  # 快速模式（禁用打字模拟）
     python run_eval.py --report-only                # 只基于 jsonl 生成报告
+    python run_eval.py --recalc-rcr                 # 用当前 RCR_MODE 重算 RCR 并生成报告
     python run_eval.py --headless                   # 无头模式
     python run_eval.py --resume --pause-every 15     # 断点续跑并每 15 个商品插入 30~60s 长休息
 
@@ -119,6 +120,7 @@ def _print_final_metrics(metrics: dict) -> None:
 @click.option("--no-typist", is_flag=True, help="禁用打字模拟（快速模式）")
 @click.option("--headless", is_flag=True, help="无头模式")
 @click.option("--report-only", is_flag=True, help="仅基于已有 jsonl 生成报告")
+@click.option("--recalc-rcr", is_flag=True, help="基于已有 jsonl 重算 RCR（受 RCR_MODE 环境变量控制）")
 @click.option(
     "--out-dir",
     type=click.Path(),
@@ -139,6 +141,7 @@ def main(
     no_typist,
     headless,
     report_only,
+    recalc_rcr,
     out_dir,
     pause_every,
 ):
@@ -179,6 +182,60 @@ def main(
             console.print(f"[red]jsonl 不存在: {jsonl_path}[/red]")
             return
         records = load_jsonl(jsonl_path)
+        metrics = compute_metrics(records)
+        md_path = save_report(metrics, out_dir)
+        console.print(f"[green]✓ 报告已生成: {md_path}[/green]")
+        _print_final_metrics(metrics)
+        return
+
+    # 重算 RCR 模式：基于已有 jsonl，用当前 RCR_MODE 重新计算每轮 RCR
+    if recalc_rcr:
+        import os
+        import time
+        from evaluator.report import check_round_compliance, save_jsonl
+
+        if not jsonl_path.exists():
+            console.print(f"[red]jsonl 不存在: {jsonl_path}[/red]")
+            return
+
+        rcr_mode = os.environ.get("RCR_MODE", "rule")
+        # LLM 模式下请求间隔（秒），防限流
+        api_delay = float(os.environ.get("RCR_API_DELAY", "2.0")) if rcr_mode == "llm" else 0
+        console.print(
+            f"[yellow]↻ 重算 RCR（模式: {rcr_mode}"
+            f"{f', 间隔 {api_delay}s' if api_delay else ''}）...[/yellow]"
+        )
+
+        records = load_jsonl(jsonl_path)
+        total_rounds = sum(len(r.rounds) for r in records)
+        done = 0
+
+        for r in records:
+            for rd in r.rounds:
+                done += 1
+                new_score, new_detail = check_round_compliance(
+                    rd.user_text, rd.reply_text
+                )
+                rd.round_compliance = round(new_score, 3)
+                rd.round_compliance_detail = new_detail
+                console.print(
+                    f"  [{done}/{total_rounds}] "
+                    f"商品#{r.product_idx} R{rd.round_num} → RCR={new_score:.0%}"
+                )
+                # 限流保护
+                if api_delay > 0:
+                    time.sleep(api_delay)
+            # 重算商品级均值
+            if r.rounds:
+                r.avg_round_compliance = round(
+                    sum(rd.round_compliance for rd in r.rounds) / len(r.rounds), 3
+                )
+
+        # 覆盖写回 jsonl
+        save_jsonl(records, jsonl_path)
+        console.print(f"[green]✓ RCR 重算完成，已更新 {jsonl_path}[/green]")
+
+        # 同时生成报告
         metrics = compute_metrics(records)
         md_path = save_report(metrics, out_dir)
         console.print(f"[green]✓ 报告已生成: {md_path}[/green]")

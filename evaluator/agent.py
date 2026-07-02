@@ -12,7 +12,7 @@ from simulator.typing import HumanTypist
 from utils.logger import log, conv_log
 
 from .product_loader import TargetProduct
-from .report import EvalRecord, RoundSnapshot, check_match, check_spec_compliance
+from .report import EvalRecord, RoundSnapshot, check_match, check_spec_compliance, check_round_compliance
 
 
 class RetrievalAgent:
@@ -195,14 +195,18 @@ class RetrievalAgent:
                 # ── 命令行 + 对话日志：判定结果 ──
                 matched, level = check_match(reply_text, product.full_name, product.brand)
                 spec_score, spec_detail = check_spec_compliance(reply_text, product, round_num)
+                rc_score, rc_detail = check_round_compliance(user_text, reply_text)
                 hit_flag = f"✓ 命中 ({level})" if matched else "✗ 未命中"
-                print(f"  [判定] {hit_flag} | SCR={spec_score:.0%}")
+                print(f"  [判定] {hit_flag} | SCR={spec_score:.0%} | RCR={rc_score:.0%}")
                 if spec_detail.get("missed"):
                     print(f"  [缺失特征] {spec_detail['missed']}")
+                if rc_detail and rc_detail not in ("通用交流", "无输入"):
+                    print(f"  [需求合规] {rc_detail}")
                 conv_log.info(
-                    f"[判定] {hit_flag} | SCR={spec_score:.0%} "
+                    f"[判定] {hit_flag} | SCR={spec_score:.0%} | RCR={rc_score:.0%} "
                     f"| 命中特征: {spec_detail.get('matched', [])} "
-                    f"| 缺失: {spec_detail.get('missed', [])}"
+                    f"| 缺失: {spec_detail.get('missed', [])} "
+                    f"| 需求合规: {rc_detail}"
                 )
 
                 log.info(
@@ -211,7 +215,7 @@ class RetrievalAgent:
                 )
                 log.info(
                     f"[{product.idx:>3}] 判定: {level} | "
-                    f"SCR={spec_score:.0%} matched={spec_detail.get('matched',[])}"
+                    f"SCR={spec_score:.0%} | RCR={rc_score:.0%} | matched={spec_detail.get('matched',[])}"
                 )
 
                 record.rounds.append(
@@ -223,6 +227,8 @@ class RetrievalAgent:
                         duration_seconds=round(r_dur, 2),
                         spec_score=round(spec_score, 3),
                         spec_detail=spec_detail,
+                        round_compliance=round(rc_score, 3),
+                        round_compliance_detail=rc_detail,
                     )
                 )
 
@@ -248,10 +254,13 @@ class RetrievalAgent:
             record.error = str(e)
 
         record.total_seconds = round(time.time() - t0, 2)
-        # 计算此商品的平均 SCR
+        # 计算此商品的平均 SCR 和 RCR
         if record.rounds:
             record.avg_spec_compliance = round(
                 sum(r.spec_score for r in record.rounds) / len(record.rounds), 3
+            )
+            record.avg_round_compliance = round(
+                sum(r.round_compliance for r in record.rounds) / len(record.rounds), 3
             )
         return record
 

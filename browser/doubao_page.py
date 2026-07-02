@@ -118,6 +118,10 @@ class DoubaoPage:
         self._pre_send_baseline = await self._get_page_text()
         log.debug(f"发送前基线文字长度: {len(self._pre_send_baseline)}")
 
+        # ★ 记录发送前的 bot 消息数量，wait_for_response 用来判断是否有新回复
+        self._pre_send_bot_count = await self._get_bot_message_count()
+        log.debug(f"发送前 bot 消息数: {self._pre_send_bot_count}")
+
         # 清空上一次网络拦截结果
         try:
             await self.page.evaluate("() => { window.__doubao_captured_reply = null; }")
@@ -184,11 +188,11 @@ class DoubaoPage:
     async def wait_for_response(self, timeout: float = None) -> str:
         """等待并提取 AI 回复。
         
-        策略：
+        策略（按优先级）：
         1. 等待豆包渲染完成（停止按钮消失 + 页面稳定）
-        2. 先尝试 DOM 差异（快速）
-        3. 刷新页面获取最新 _ROUTER_DATA（可靠）
-        4. 返回更好的结果
+        2. Live DOM：从消息列表直接取最后一条 bot 回复（精确、无截断）
+        3. DOM 差异法兜底（可能截断，但比没有强）
+        4. 刷新页面读 _ROUTER_DATA（最后手段）
         """
         timeout = timeout or self.config.response_timeout
         log.info("等待 AI 回复...")
@@ -199,41 +203,63 @@ class DoubaoPage:
         # 额外等待确保内容完全渲染
         await asyncio.sleep(2.0)
         
-        # 2. 先尝试 DOM 差异（刷新前）
-        dom_text = ""
+        # 2. Live DOM：直接从消息列表取最后一条长文本消息（bot 回复）
+        try:
+            live_text = await self.page.evaluate("""
+            () => {
+                // 豆包消息列表结构：.list_items > div(v_list_row)
+                const listItems = document.querySelector('.list_items');
+                if (!listItems) return {error: 'no .list_items'};
+                
+                const rows = listItems.children;
+                // 从后向前找最后一条有大量文字的消息（即 bot 回复）
+                for (let i = rows.length - 1; i >= 0; i--) {
+                    const text = (rows[i].innerText || '').trim();
+                    if (text.length > 50) {
+                        return {text: text, idx: i, total: rows.length};
+                    }
+                }
+                return {error: 'no long message found', total: rows.length};
+            }
+            """)
+            if isinstance(live_text, dict) and live_text.get('text'):
+                reply = live_text['text']
+                log.info(f"[Live DOM] 成功，idx={live_text.get('idx')}/{live_text.get('total')}，长度={len(reply)}")
+                log.info(f"[Live DOM] {reply[:80]}...")
+                return reply
+            else:
+                log.warning(f"[Live DOM] 未命中: {live_text}")
+        except Exception as e:
+            log.warning(f"[Live DOM] 异常: {e}")
+        
+        # 3. DOM 差异法兜底（可能截断）
         baseline = getattr(self, "_pre_send_baseline", None) or ""
         if baseline:
             try:
                 current = await self._get_page_text()
                 new_text = current[len(baseline):].strip() if len(current) > len(baseline) else ""
                 if new_text and len(new_text) > 30:
-                    dom_text = new_text
-                    log.info(f"[DOM差异] {new_text[:80]}...")
+                    log.info(f"[DOM差异-兜底] 长度={len(new_text)}")
+                    log.info(f"[DOM差异-兜底] {new_text[:80]}...")
+                    return new_text
             except Exception as e:
                 log.debug(f"DOM差异异常: {e}")
         
-        # 3. 刷新页面获取最新 _ROUTER_DATA
-        router_text = ""
+        # 4. 最后手段：刷新页面尝试 _ROUTER_DATA
         try:
             current_url = self.page.url
-            log.info(f"当前 URL: {current_url}")
+            log.info(f"[ROUTER_DATA兜底] 当前 URL: {current_url}")
             if current_url and "doubao.com/chat" in current_url:
                 await self.page.reload(wait_until="domcontentloaded", timeout=30000)
                 await asyncio.sleep(5.0)
                 router_text = await self._extract_from_router_data()
                 if router_text and len(router_text.strip()) > 10:
                     log.info(f"[ROUTER_DATA] {router_text[:80]}...")
+                    return router_text.strip()
                 else:
-                    log.warning(f"ROUTER_DATA 提取失败，返回: {repr(router_text)[:60]}")
+                    log.warning(f"ROUTER_DATA 提取也失败: {repr(router_text)[:60]}")
         except Exception as e:
             log.warning(f"刷新页面失败: {e}")
-        
-        # 4. 选择更好的结果
-        # _ROUTER_DATA 更可靠，DOM 差异可能包含 UI 文字
-        if router_text and len(router_text.strip()) > 10:
-            return router_text.strip()
-        if dom_text and len(dom_text.strip()) > 30:
-            return dom_text.strip()
 
         log.warning("未获取到回复")
         try:
@@ -308,17 +334,47 @@ class DoubaoPage:
         
         log.debug("等待渲染完成超时，继续执行")
 
+    async def _get_bot_message_count(self) -> int:
+        """获取当前 _ROUTER_DATA 中 bot 消息的数量（不刷新页面）"""
+        try:
+            result = await self.page.evaluate("""
+            () => {
+                const rd = window._ROUTER_DATA;
+                if (!rd) return 0;
+                const ld = rd.loaderData || {};
+                const chatLayout = ld.chat_layout;
+                if (!chatLayout) return 0;
+                let chatPage = null;
+                for (const key of Object.keys(chatLayout)) {
+                    if (key.includes('chat_') && key.includes('page')) {
+                        chatPage = chatLayout[key];
+                        break;
+                    }
+                }
+                if (!chatPage || !chatPage.messageList) return 0;
+                const messages = chatPage.messageList.message_list || [];
+                return messages.filter(m => m.user_type === 2).length;
+            }
+            """)
+            return result if isinstance(result, int) else 0
+        except Exception:
+            return 0
+
     async def _extract_from_router_data(self) -> str:
         """从 window._ROUTER_DATA 提取最后一条 bot 回复。
+        
+        通过对比发送前记录的 bot 消息数量来判断是否有新回复，
+        避免读到旧对话的历史消息。
         
         实际结构：
         routerData.loaderData.chat_layout["chat_(id)/page"].messageList.message_list[]
         - user_type: 2 表示 bot
         - content_block[].content.text_block.text
         """
+        pre_count = getattr(self, "_pre_send_bot_count", 0)
         try:
             result = await self.page.evaluate("""
-            () => {
+            (preSendBotCount) => {
                 const rd = window._ROUTER_DATA;
                 if (!rd) return { error: 'no _ROUTER_DATA' };
                 
@@ -344,35 +400,40 @@ class DoubaoPage:
                 const messages = ml.message_list || [];
                 if (messages.length === 0) return { error: 'empty message_list', foundKey };
                 
-                // 从后往前找最后一条 bot 消息
-                for (let i = messages.length - 1; i >= 0; i--) {
-                    const msg = messages[i];
-                    if (msg.user_type !== 2) continue;
-                    
-                    const blocks = msg.content_block || [];
-                    const texts = [];
-                    
-                    for (const block of blocks) {
-                        const content = block.content || {};
-                        const textBlock = content.text_block;
-                        if (textBlock && textBlock.text) {
-                            texts.push(textBlock.text);
-                        }
-                    }
-                    
-                    // 备用：使用 brief
-                    if (texts.length === 0 && msg.brief) {
-                        texts.push(msg.brief);
-                    }
-                    
-                    if (texts.length > 0) {
-                        return { text: texts.join('\\n') };
+                // 过滤出所有 bot 消息
+                const botMessages = messages.filter(m => m.user_type === 2);
+                const currentBotCount = botMessages.length;
+                
+                // 如果 bot 消息数没有增加，说明读到的是旧数据
+                if (currentBotCount <= preSendBotCount) {
+                    return { error: 'no new bot message', currentBotCount, preSendBotCount, foundKey };
+                }
+                
+                // 取最后一条 bot 消息（新产生的）
+                const msg = botMessages[botMessages.length - 1];
+                const blocks = msg.content_block || [];
+                const texts = [];
+                
+                for (const block of blocks) {
+                    const content = block.content || {};
+                    const textBlock = content.text_block;
+                    if (textBlock && textBlock.text) {
+                        texts.push(textBlock.text);
                     }
                 }
                 
-                return { error: 'no bot message found', totalMessages: messages.length };
+                // 备用：使用 brief
+                if (texts.length === 0 && msg.brief) {
+                    texts.push(msg.brief);
+                }
+                
+                if (texts.length > 0) {
+                    return { text: texts.join('\\n'), botCount: currentBotCount };
+                }
+                
+                return { error: 'no bot message content found', totalMessages: messages.length };
             }
-            """)
+            """, pre_count)
             
             if result is None:
                 log.warning("ROUTER_DATA evaluate 返回 null")
@@ -589,10 +650,10 @@ class DoubaoPage:
         return "\n".join(parts)
 
     async def start_new_chat(self) -> None:
-        """新建对话（只点击按鈕，绝不导航或刷新页面）"""
+        """新建对话：优先点击按钮，失败时导航到豆包首页强制新建"""
         log.info("新建对话...")
 
-        # 候选按鈕选择器（由具体到模糊）
+        # 候选按钮选择器（由具体到模糊）
         btn_selectors = [
             self.config.new_chat_selector,
             '[data-testid="new-chat"]',
@@ -612,16 +673,26 @@ class DoubaoPage:
                         await asyncio.sleep(1.5)
                         await self.wait_for_ready()
                         log.info("新对话已创建 ✓")
+                        # 重置 bot 计数基线
+                        self._pre_send_bot_count = 0
                         return
                 except Exception:
                     continue
 
             if attempt == 0:
-                log.warning("未找到新对话按鈕，等待 3s 后重试...")
+                log.warning("未找到新对话按钮，等待 3s 后重试...")
                 await asyncio.sleep(3)
 
-        # 所有候选均失败：记录警告但**不导航/刷新**，在当前对话继续下一个商品
-        log.warning("新建对话按鈕始终未找到，将继续在当前对话中进行")
+        # 所有按钮均失败：导航到豆包首页强制新建对话
+        log.warning("新建对话按钮未找到，强制导航到豆包首页新建对话")
+        try:
+            await self.page.goto(self.config.url, wait_until="domcontentloaded")
+            await asyncio.sleep(2)
+            await self.wait_for_ready()
+            self._pre_send_bot_count = 0
+            log.info("已导航到豆包首页，新对话就绪 ✓")
+        except Exception as e:
+            log.error(f"强制导航失败: {e}，将在当前对话中继续")
 
     async def send_and_get_response(self, text: str, typist=None, timeout: float = None) -> str:
         """发送消息并等待回复（便捷方法）"""
