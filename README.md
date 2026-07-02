@@ -164,7 +164,7 @@ open eval_results/eval_report.html
 ```
 
 <p align="center">
-<img src="[[https://github.com/siyuancncd/FUML/blob/main/FUML_results2.png](https://github.com/siyuancncd/Doubao_Interactive_Retrieval_Evaluation_System/blob/main/%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A%E9%A1%B5%E9%9D%A2%E5%B1%95%E7%A4%BA.png)](https://github.com/siyuancncd/Doubao_Interactive_Retrieval_Evaluation_System/blob/main/%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A%E9%A1%B5%E9%9D%A2%E5%B1%95%E7%A4%BA.png)">
+<img src="[https://github.com/siyuancncd/Doubao_Interactive_Retrieval_Evaluation_System/blob/main/%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A%E9%A1%B5%E9%9D%A2%E5%B1%95%E7%A4%BA.png](https://github.com/siyuancncd/Doubao_Interactive_Retrieval_Evaluation_System/blob/main/%E8%AF%84%E4%BC%B0%E6%8A%A5%E5%91%8A%E9%A1%B5%E9%9D%A2%E5%B1%95%E7%A4%BA.png)">
 </p>
 
 
